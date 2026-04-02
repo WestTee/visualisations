@@ -1,0 +1,323 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Visualisations — Showcase</title>
+  <style>
+    :root {
+      --bg: #0a0a0a;
+      --surface: #111;
+      --border: #222;
+      --text: #e0e0e0;
+      --muted: #666;
+      --accent: #fff;
+      --tag-fluid: #1a3a4a;
+      --tag-sharp: #3a1a1a;
+      --tag-ambient: #1a2a1a;
+      --tag-icons: #2a2a1a;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'Courier New', monospace;
+      min-height: 100vh;
+    }
+
+    header {
+      padding: 60px 40px 40px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    header h1 {
+      font-size: clamp(2rem, 5vw, 4rem);
+      font-weight: 400;
+      letter-spacing: -0.02em;
+      color: var(--accent);
+    }
+
+    header p {
+      margin-top: 12px;
+      color: var(--muted);
+      font-size: 0.9rem;
+      letter-spacing: 0.05em;
+    }
+
+    .filters {
+      display: flex;
+      gap: 12px;
+      padding: 24px 40px;
+      border-bottom: 1px solid var(--border);
+      flex-wrap: wrap;
+    }
+
+    .filter-btn {
+      padding: 6px 16px;
+      border: 1px solid var(--border);
+      background: transparent;
+      color: var(--muted);
+      font-family: inherit;
+      font-size: 0.8rem;
+      letter-spacing: 0.08em;
+      cursor: pointer;
+      text-transform: uppercase;
+      transition: all 0.15s;
+    }
+
+    .filter-btn:hover,
+    .filter-btn.active {
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+      gap: 1px;
+      background: var(--border);
+      padding: 0;
+    }
+
+    .card {
+      background: var(--bg);
+      aspect-ratio: 4/3;
+      position: relative;
+      overflow: hidden;
+      cursor: pointer;
+      transition: transform 0.2s;
+    }
+
+    .card:hover { transform: scale(1.01); z-index: 2; }
+
+    .card-preview {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+      background: var(--surface);
+    }
+
+    /* placeholder while preview.png doesn't exist yet */
+    .card-preview-placeholder {
+      width: 100%;
+      height: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: var(--surface);
+      color: var(--muted);
+      font-size: 0.75rem;
+      letter-spacing: 0.1em;
+    }
+
+    .card-overlay {
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      padding: 20px 16px 16px;
+      background: linear-gradient(transparent, rgba(0,0,0,0.9));
+      opacity: 0;
+      transition: opacity 0.2s;
+    }
+
+    .card:hover .card-overlay { opacity: 1; }
+
+    .card-title {
+      font-size: 0.9rem;
+      color: var(--accent);
+      letter-spacing: 0.05em;
+    }
+
+    .card-tag {
+      display: inline-block;
+      margin-top: 4px;
+      padding: 2px 8px;
+      font-size: 0.7rem;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+    }
+
+    .tag-fluid    { background: var(--tag-fluid);   color: #7dd3fc; }
+    .tag-sharp    { background: var(--tag-sharp);   color: #fca5a5; }
+    .tag-ambient  { background: var(--tag-ambient); color: #86efac; }
+    .tag-icons    { background: var(--tag-icons);   color: #fde68a; }
+
+    .card-status {
+      position: absolute;
+      top: 12px;
+      right: 12px;
+      padding: 3px 8px;
+      font-size: 0.65rem;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      background: rgba(0,0,0,0.7);
+      color: var(--muted);
+      border: 1px solid var(--border);
+    }
+
+    .card-status.wip { color: #fbbf24; border-color: #fbbf24; }
+    .card-status.live { color: #4ade80; border-color: #4ade80; }
+
+    footer {
+      padding: 40px;
+      border-top: 1px solid var(--border);
+      color: var(--muted);
+      font-size: 0.8rem;
+      letter-spacing: 0.05em;
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <h1>VISUALISATIONS</h1>
+  <p>BROWSER-NATIVE VISUAL EFFECTS — WEBGL · CSS · SHADERS</p>
+</header>
+
+<div class="filters">
+  <button class="filter-btn active" onclick="filter('all')">ALL</button>
+  <button class="filter-btn" onclick="filter('fluid')">FLUID</button>
+  <button class="filter-btn" onclick="filter('sharp')">SHARP</button>
+  <button class="filter-btn" onclick="filter('ambient')">AMBIENT</button>
+  <button class="filter-btn" onclick="filter('icons')">ICONS</button>
+</div>
+
+<div class="grid" id="grid"></div>
+
+<footer>
+  WestTee / visualisations &nbsp;·&nbsp; github.com/WestTee/visualisations
+</footer>
+
+<script>
+const effects = [
+  {
+    id: 'liquid-metal',
+    title: 'LIQUID METAL',
+    category: 'fluid',
+    path: '../fluid/liquid-metal/index.html',
+    preview: '../fluid/liquid-metal/preview.png',
+    status: 'wip',
+    description: 'Chrome flowing surface — WebGL GLSL'
+  },
+  {
+    id: 'metal-spikes',
+    title: 'METAL SPIKES',
+    category: 'sharp',
+    path: '../sharp/metal-spikes/index.html',
+    preview: '../sharp/metal-spikes/preview.png',
+    status: 'wip',
+    description: 'Dripping white spikes on black — hardcore'
+  },
+  {
+    id: 'mercury-blob',
+    title: 'MERCURY BLOB',
+    category: 'fluid',
+    path: '../fluid/mercury-blob/index.html',
+    preview: '../fluid/mercury-blob/preview.png',
+    status: 'wip',
+    description: '3D morphing sphere — Three.js'
+  },
+  {
+    id: 'crystal-shards',
+    title: 'CRYSTAL SHARDS',
+    category: 'sharp',
+    path: '../sharp/crystal-shards/index.html',
+    preview: '../sharp/crystal-shards/preview.png',
+    status: 'wip',
+    description: 'Geometric fragmentation — WebGL'
+  },
+  {
+    id: 'noise-field',
+    title: 'NOISE FIELD',
+    category: 'ambient',
+    path: '../ambient/noise-field/index.html',
+    preview: '../ambient/noise-field/preview.png',
+    status: 'wip',
+    description: 'Smooth Perlin noise background — WebGL'
+  },
+  {
+    id: 'chrome-orb',
+    title: 'CHROME ORB',
+    category: 'icons',
+    path: '../icons/chrome-orb/index.html',
+    preview: '../icons/chrome-orb/preview.png',
+    status: 'wip',
+    description: 'Reflective sphere icon — Three.js'
+  },
+  {
+    id: 'oil-slick',
+    title: 'OIL SLICK',
+    category: 'fluid',
+    path: '../fluid/oil-slick/index.html',
+    preview: '../fluid/oil-slick/preview.png',
+    status: 'wip',
+    description: 'Iridescent thin-film effect — WebGL'
+  },
+  {
+    id: 'lightning-edges',
+    title: 'LIGHTNING EDGES',
+    category: 'sharp',
+    path: '../sharp/lightning-edges/index.html',
+    preview: '../sharp/lightning-edges/preview.png',
+    status: 'wip',
+    description: 'Electric edge tracing — Canvas 2D'
+  },
+  {
+    id: 'particle-drift',
+    title: 'PARTICLE DRIFT',
+    category: 'ambient',
+    path: '../ambient/particle-drift/index.html',
+    preview: '../ambient/particle-drift/preview.png',
+    status: 'wip',
+    description: 'Floating particles — Canvas 2D'
+  },
+  {
+    id: 'spike-mark',
+    title: 'SPIKE MARK',
+    category: 'icons',
+    path: '../icons/spike-mark/index.html',
+    preview: '../icons/spike-mark/preview.png',
+    status: 'wip',
+    description: 'Spike cluster logo mark — SVG + CSS'
+  },
+];
+
+let activeFilter = 'all';
+
+function filter(cat) {
+  activeFilter = cat;
+  document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+  event.target.classList.add('active');
+  render();
+}
+
+function render() {
+  const grid = document.getElementById('grid');
+  const visible = activeFilter === 'all'
+    ? effects
+    : effects.filter(e => e.category === activeFilter);
+
+  grid.innerHTML = visible.map(e => `
+    <div class="card" data-cat="${e.category}" onclick="open('${e.path}')">
+      <div class="card-preview-placeholder">[ ${e.title} ]</div>
+      <div class="card-status ${e.status}">${e.status === 'live' ? 'LIVE' : 'IN PROGRESS'}</div>
+      <div class="card-overlay">
+        <div class="card-title">${e.title}</div>
+        <span class="card-tag tag-${e.category}">${e.category}</span>
+      </div>
+    </div>
+  `).join('');
+}
+
+function open(path) {
+  window.location.href = path;
+}
+
+render();
+</script>
+</body>
+</html>
